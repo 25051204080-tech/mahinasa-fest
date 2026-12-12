@@ -1,10 +1,10 @@
 
 <?php
 
-$host = getenv('DB_HOST') ?: 'localhost';
-$username = getenv('DB_USER') ?: 'root';
-$password = getenv('DB_PASSWORD') ?: '';
-$database = getenv('DB_NAME') ?: 'mahinasa_fest';
+$host = getenv('DB_HOST');
+$username = getenv('DB_USER');
+$password = getenv('DB_PASSWORD');
+$database = getenv('DB_NAME');
 $port = (int) (getenv('DB_PORT') ?: 3306);
 
 $conn = mysqli_connect(
@@ -17,7 +17,8 @@ $conn = mysqli_connect(
 
 if (!$conn) {
     error_log("Database connection failed: " . mysqli_connect_error());
-    die("Koneksi database gagal. Silakan coba kembali.");
+    http_response_code(500);
+    exit("Koneksi database gagal.");
 }
 
 mysqli_set_charset($conn, "utf8mb4");
