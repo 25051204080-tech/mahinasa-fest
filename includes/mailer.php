@@ -1,42 +1,22 @@
 <?php
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
 function sendTicketEmail($toEmail, $toName, array $attachments, $bookingCode)
 {
-    $mail = new PHPMailer(true);
-
     try {
-        $email = getenv('MAHINASA_MAIL_USERNAME');
-        $password = getenv('MAHINASA_MAIL_PASSWORD');
+        $apiKey = getenv('RESEND_API_KEY');
+        $sender = 'onboarding@resend.dev';
 
-        if (!$email || !$password) {
-            throw new Exception('Konfigurasi email belum tersedia.');
+        if (!$apiKey) {
+            throw new Exception('RESEND_API_KEY belum tersedia.');
         }
 
         if (empty($attachments)) {
             throw new Exception('Lampiran tiket tidak tersedia.');
         }
 
-        $mail->isSMTP();
-        $mail->Host = 'smtp.gmail.com';
-        $mail->SMTPAuth = true;
-
-        $mail->SMTPDebug = 2;
-
-        $mail->Debugoutput = function ($str, $level) {
-            error_log("MAHINASA SMTP DEBUG [$level]: $str");
-        };
-        $mail->Username = $email;
-        $mail->Password = $password;
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port = 587;
-
-        $mail->CharSet = 'UTF-8';
-        $mail->setFrom($email, 'MAHINASA FEST');
-        $mail->addAddress($toEmail, $toName);
+        $files = [];
 
         foreach ($attachments as $attachment) {
             if (
@@ -46,23 +26,20 @@ function sendTicketEmail($toEmail, $toName, array $attachments, $bookingCode)
                 throw new Exception('Data lampiran tiket tidak valid.');
             }
 
-            $mail->addStringAttachment(
-                $attachment['data'],
-                basename($attachment['name']),
-                'base64',
-                'image/png'
-            );
+            $files[] = [
+                'filename' => basename($attachment['name']),
+                'content' => base64_encode($attachment['data']),
+            ];
         }
 
-        $mail->isHTML(true);
-        $mail->Subject = 'E-Ticket MAHINASA FEST - ' . $bookingCode;
+        $safeName = htmlspecialchars($toName, ENT_QUOTES, 'UTF-8');
+        $safeCode = htmlspecialchars($bookingCode, ENT_QUOTES, 'UTF-8');
 
-        $mail->Body = '
+        $html = '
             <h2>Pembayaran Berhasil Diverifikasi!</h2>
-            <p>Halo ' . htmlspecialchars($toName, ENT_QUOTES, 'UTF-8') . ',</p>
-            <p>Pembayaran pesanan <strong>' .
-                htmlspecialchars($bookingCode, ENT_QUOTES, 'UTF-8') .
-            '</strong> telah berhasil diverifikasi.</p>
+            <p>Halo ' . $safeName . ',</p>
+            <p>Pembayaran pesanan <strong>' . $safeCode . '</strong>
+            telah berhasil diverifikasi.</p>
             <p>Terlampir e-ticket MAHINASA FEST sesuai kategori tiket
             yang kamu pesan.</p>
             <p>Silakan simpan seluruh lampiran tiket dan tunjukkan
@@ -70,13 +47,51 @@ function sendTicketEmail($toEmail, $toName, array $attachments, $bookingCode)
             <p>Terima kasih telah menjadi bagian dari MAHINASA FEST!</p>
         ';
 
-        $mail->AltBody =
-            "Halo {$toName}, pembayaran pesanan {$bookingCode} " .
-            "telah diverifikasi. Silakan simpan seluruh lampiran e-ticket.";
+        $payload = [
+            'from' => 'MAHINASA FEST <' . $sender . '>',
+            'to' => [$toEmail],
+            'subject' => 'E-Ticket MAHINASA FEST - ' . $bookingCode,
+            'html' => $html,
+            'text' => "Halo {$toName}, pembayaran pesanan {$bookingCode} "
+                    . "telah diverifikasi. Silakan simpan seluruh lampiran e-ticket.",
+            'attachments' => $files,
+        ];
 
-        error_log("MAHINASA EMAIL RECIPIENT: " . $toEmail);
-        error_log("MAHINASA EMAIL SENDER: " . $email);
-        $mail->send();
+        $ch = curl_init('https://api.resend.com/emails');
+
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $apiKey,
+                'Content-Type: application/json',
+            ],
+            CURLOPT_POSTFIELDS => json_encode($payload),
+            CURLOPT_TIMEOUT => 30,
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+
+        curl_close($ch);
+
+        if ($response === false || $curlError) {
+            throw new Exception('Koneksi Resend gagal: ' . $curlError);
+        }
+
+        $result = json_decode($response, true);
+
+        if ($httpCode < 200 || $httpCode >= 300) {
+            error_log('MAHINASA RESEND ERROR: ' . $response);
+            throw new Exception(
+                'Resend menolak email. HTTP status: ' . $httpCode
+            );
+        }
+
+        error_log(
+            'MAHINASA EMAIL SENT: ' . ($result['id'] ?? 'ID tidak tersedia')
+        );
 
         return true;
 
