@@ -1,8 +1,14 @@
 <?php
 
-require_once '../config/database.php';
-require_once '../includes/auth.php';
+// Mulai session sebelum memanggil file lain
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
+// Muat koneksi database
+require_once __DIR__ . '/../config/database.php';
+
+// Proses hanya menerima POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: ../login.php");
     exit;
@@ -29,6 +35,11 @@ $stmt = mysqli_prepare(
      WHERE email = ?"
 );
 
+if (!$stmt) {
+    error_log("Login query failed: " . mysqli_error($conn));
+    die("Terjadi kesalahan sistem. Silakan coba kembali.");
+}
+
 mysqli_stmt_bind_param($stmt, "s", $email);
 mysqli_stmt_execute($stmt);
 
@@ -47,6 +58,7 @@ if ($user['role'] !== $requested_role) {
     exit;
 }
 
+// Regenerasi session setelah autentikasi berhasil
 session_regenerate_id(true);
 
 $_SESSION['user_id'] = $user['id'];
@@ -61,5 +73,3 @@ if ($user['role'] === 'admin') {
 }
 
 exit;
-
-?>
