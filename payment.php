@@ -69,18 +69,36 @@ $payment_status = $payment_data
 
 <body class="user-dashboard booking-page">
 
-<header style="background: #211442; color: white;">
-    <h2 style="color: #FFFF;">MAHINASA FEST</h2>
 
-    <nav class="nav-menu">
-        <a href="index.php#about">About</a>
-        <a href="index.php#lineup">Line Up</a>
-        <a href="index.php#denah">Denah</a>
-        <a href="index.php#tickets">Pesan Tiket</a>
+<header class="navbar user-navbar">
+    <a href="user/dashboard.php" class="logo">
+        <img src="assets/images/logo1.png" alt="MAHINASA FEST">
+    </a>
+
+    <button
+        type="button"
+        class="user-menu-toggle"
+        id="userMenuToggle"
+        aria-label="Buka menu navigasi"
+        aria-expanded="false"
+        aria-controls="userNavMenu"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav class="nav-menu" id="userNavMenu">
+        <a href="user/dashboard.php#about">About</a>
+        <a href="user/dashboard.php#lineup">Line Up</a>
+        <a href="user/dashboard.php#denah">Denah</a>
+        <a href="user/dashboard.php#tickets">Pesan Tiket</a>
         <a href="user/profile.php">Profile</a>
         <a href="process/logout.php" class="logout-btn">Logout</a>
     </nav>
 </header>
+
+<div class="user-menu-overlay" id="userMenuOverlay"></div>
 
 <section class="booking-section">
 
@@ -190,6 +208,38 @@ const bankData = {
         holder: "MAHINASA FEST"
     }
 };
+
+const menuToggle = document.getElementById('userMenuToggle');
+const navMenu = document.getElementById('userNavMenu');
+const menuOverlay = document.getElementById('userMenuOverlay');
+
+if (menuToggle && navMenu && menuOverlay) {
+    function closeUserMenu() {
+        document.body.classList.remove('user-menu-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    menuToggle.addEventListener('click', function () {
+        const isOpen = document.body.classList.toggle('user-menu-open');
+
+        menuToggle.setAttribute(
+            'aria-expanded',
+            isOpen ? 'true' : 'false'
+        );
+    });
+
+    menuOverlay.addEventListener('click', closeUserMenu);
+
+    navMenu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', closeUserMenu);
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeUserMenu();
+        }
+    });
+}
 
 const selectBtn = document.getElementById('bank-select-btn');
 const selectedLabel = document.getElementById('bank-selected-label');

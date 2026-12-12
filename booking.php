@@ -57,12 +57,26 @@ $page_title = 'Pesan Tiket - MAHINASA FEST';
 
 <body class="user-dashboard booking-page">
 
-<header class="navbar">
+
+<header class="navbar user-navbar">
     <a href="user/dashboard.php" class="logo">
         <img src="assets/images/logo1.png" alt="MAHINASA FEST">
     </a>
 
-    <nav class="nav-menu">
+    <button
+        type="button"
+        class="user-menu-toggle"
+        id="userMenuToggle"
+        aria-label="Buka menu navigasi"
+        aria-expanded="false"
+        aria-controls="userNavMenu"
+    >
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav class="nav-menu" id="userNavMenu">
         <a href="user/dashboard.php#about">About</a>
         <a href="user/dashboard.php#lineup">Line Up</a>
         <a href="user/dashboard.php#denah">Denah</a>
@@ -73,6 +87,9 @@ $page_title = 'Pesan Tiket - MAHINASA FEST';
         </a>
     </nav>
 </header>
+
+<div class="user-menu-overlay" id="userMenuOverlay"></div>
+
 <section class="booking-section">
 
     <div class="booking-box">
@@ -159,6 +176,34 @@ $page_title = 'Pesan Tiket - MAHINASA FEST';
 </section>
 
 <script>
+
+const menuToggle = document.getElementById('userMenuToggle');
+const navMenu = document.getElementById('userNavMenu');
+const menuOverlay = document.getElementById('userMenuOverlay');
+
+if (menuToggle && navMenu && menuOverlay) {
+    function closeUserMenu() {
+        document.body.classList.remove('user-menu-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    menuToggle.addEventListener('click', function () {
+        const isOpen = document.body.classList.toggle('user-menu-open');
+        menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    menuOverlay.addEventListener('click', closeUserMenu);
+
+    navMenu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', closeUserMenu);
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeUserMenu();
+        }
+    });
+}
 const price = <?= (float) $ticket['price'] ?>;
 const maxQuota = <?= (int) $remaining ?>;
 
@@ -189,6 +234,7 @@ if (quantityInput && totalPrice) {
     quantityInput.addEventListener('input', updateTotal);
     quantityInput.addEventListener('change', updateTotal);
 }
+
 </script>
 
 </body>
