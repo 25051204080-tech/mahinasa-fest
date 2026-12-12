@@ -1,0 +1,195 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #fff;
+    background: #050817;
+}
+
+.landing {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+
+    background:
+        linear-gradient(rgba(3, 5, 20, 0.25), rgba(3, 5, 20, 0.25)),
+        url("../images/latar.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.landing-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: calc(100% - 40px);
+    max-width: 1200px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.eyebrow {
+    color: #c69aff;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+.landing-content h1 {
+    width: 100%;
+    color: #fff;
+    font-size: clamp(48px, 9vw, 120px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    line-height: 1.1;
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.landing-content h1 span {
+    color: #b17af5;
+}
+
+.event-date {
+    color: #c69aff;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 75px;
+    text-align: center;
+}
+
+.landing-actions {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+}
+
+.btn-primary {
+    display: inline-block;
+    min-width: 180px;
+    padding: 20px 35px;
+    background: #9655d4;
+    color: #fff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 800;
+    border-radius: 12px;
+    transition: 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: #b17af5;
+    transform: translateY(-3px);
+}
+
+.btn-register {
+    color: #fff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 700;
+    transition: 0.3s ease;
+}
+
+.btn-register:hover {
+    color: #b17af5;
+}
+
+@media (max-width: 600px) {
+    .eyebrow {
+        font-size: 11px;
+        letter-spacing: 3px;
+        margin-bottom: 25px;
+    }
+
+    .landing-content h1 {
+        font-size: 43px;
+        letter-spacing: 1px;
+        margin-bottom: 25px;
+    }
+
+    .event-date {
+        font-size: 19px;
+        margin-bottom: 50px;
+    }
+
+    .landing-actions {
+        gap: 20px;
+    }
+
+    .btn-primary {
+        min-width: 135px;
+        padding: 17px 25px;
+        font-size: 15px;
+    }
+
+    .btn-register {
+        font-size: 15px;
+    }
+}
+/* MEMAKSA SELURUH KONTEN BERADA DI TENGAH LAYAR */
+.landing {
+    position: relative !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+}
+
+.landing-content {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+
+    width: min(1200px, calc(100% - 40px)) !important;
+    max-width: 1200px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    transform: translate(-50%, -50%) !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+.landing-content .eyebrow,
+.landing-content h1,
+.landing-content .event-date {
+    width: 100% !important;
+    text-align: center !important;
+}
+
+.landing-actions {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 30px !important;
+}

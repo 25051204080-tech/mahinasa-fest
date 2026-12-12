@@ -1,0 +1,15 @@
+# Konfigurasi lokal
+.env
+.env.*
+config/database.php
+/vendor/
+
+# File sistem
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# File sementara
+*.log
+*.tmp
+
