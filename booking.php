@@ -111,7 +111,7 @@ $page_title = 'Pesan Tiket - MAHINASA FEST';
         <?php if ($remaining > 0): ?>
 
             
-<form action="/mahinasa-fest/process/booking-process.php" method="POST">
+<form action="process/booking-process.php" method="POST">
 
     <input
         type="hidden"
