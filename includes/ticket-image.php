@@ -1,10 +1,4 @@
-
 <?php
-
-/**
- * Menghasilkan gambar tiket dalam bentuk PNG binary.
- * Tidak mengirim output langsung ke browser.
- */
 function generateTicketPng(array $ticket)
 {
     // Pastikan data tiket tersedia
