@@ -16,9 +16,8 @@ $conn = mysqli_connect(
 );
 
 if (!$conn) {
-    die("Koneksi database gagal: " . mysqli_connect_error());
+    error_log("Database connection failed: " . mysqli_connect_error());
+    die("Koneksi database gagal. Silakan coba kembali.");
 }
 
 mysqli_set_charset($conn, "utf8mb4");
-
-?>
