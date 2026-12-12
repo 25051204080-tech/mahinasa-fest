@@ -1,6 +1,4 @@
-
 <?php
-
 $host = getenv('DB_HOST') ?: '127.0.0.1';
 $username = getenv('DB_USER') ?: 'root';
 $password = getenv('DB_PASSWORD') !== false
