@@ -7,16 +7,19 @@ Website ini memiliki dua jenis pengguna, yaitu pengunjung dan administrator. Pen
 ## Fitur Utama
 
 ### 1. Fitur Pengguna
+
 - **Registrasi dan Login:** Pengguna dapat membuat akun dan masuk ke dalam website.
 - **Informasi Acara:** Menampilkan informasi dan detail acara MAHINASA FEST.
 - **Line Up:** Menampilkan daftar penampil atau pengisi acara.
 - **Denah Lokasi:** Menampilkan denah area festival.
 - **Pemesanan Tiket:** Pengguna dapat memilih kategori dan melakukan pemesanan tiket.
 - **Tiket Digital:** Menampilkan tiket yang telah dipesan dalam bentuk digital dengan QR Code.
+- **Pengiriman E-Ticket melalui Email:** Sistem mengirimkan e-ticket beserta lampiran tiket digital setelah pembayaran berhasil diverifikasi oleh administrator.
 - **Profil Pengguna:** Pengguna dapat melihat dan mengelola informasi akun.
 - **Riwayat Tiket:** Menampilkan daftar pemesanan dan status tiket pengguna.
 
 ### 2. Fitur Administrator
+
 - **Dashboard Admin:** Menampilkan ringkasan informasi dan aktivitas pengelolaan acara.
 - **Manajemen Acara:** Mengelola informasi acara.
 - **Manajemen Tiket:** Mengelola kategori, harga, dan kuota tiket.
@@ -27,14 +30,17 @@ Website ini memiliki dua jenis pengguna, yaitu pengunjung dan administrator. Pen
 
 ## Teknologi yang Digunakan
 
-- **PHP:** Digunakan untuk pengembangan sisi backend.
+- **PHP 8.3:** Digunakan untuk pengembangan sisi backend.
 - **MySQL:** Digunakan sebagai sistem pengelolaan basis data.
 - **HTML5:** Digunakan untuk menyusun struktur halaman website.
 - **CSS3:** Digunakan untuk mengatur tampilan dan desain website.
 - **JavaScript:** Digunakan untuk menambahkan interaksi pada website.
 - **Composer:** Digunakan untuk mengelola dependensi PHP.
-- **PHPMailer:** Digunakan untuk mendukung pengiriman email.
+- **Brevo API:** Digunakan untuk mendukung pengiriman email transaksional, termasuk e-ticket kepada pengguna.
+- **cURL:** Digunakan untuk menghubungkan aplikasi dengan layanan Brevo API.
+- **Docker:** Digunakan untuk membangun lingkungan aplikasi pada proses deployment.
 - **Laragon:** Digunakan sebagai lingkungan pengembangan lokal.
+- **Railway:** Digunakan sebagai platform deployment aplikasi dan database.
 
 ## Cara Menjalankan Website
 
@@ -59,6 +65,7 @@ C:\laragon\www\mahinasa-fest
 ### 3. Jalankan Laragon
 
 Buka aplikasi Laragon, kemudian aktifkan layanan:
+
 - Apache
 - MySQL
 
@@ -81,21 +88,29 @@ Contoh konfigurasi:
 
 ```php
 <?php
+$host = getenv('DB_HOST') ?: '127.0.0.1';
+$username = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASSWORD') !== false
+    ? getenv('DB_PASSWORD')
+    : '';
+$database = getenv('DB_NAME') ?: 'mahinasa_fest';
+$port = (int) (getenv('DB_PORT') ?: 3306);
 
-$host = "localhost";
-$username = "root";
-$password = "";
-$database = "mahinasa_fest";
-
-$conn = mysqli_connect($host, $username, $password, $database);
+$conn = mysqli_connect(
+    $host,
+    $username,
+    $password,
+    $database,
+    $port
+);
 
 if (!$conn) {
-    die("Koneksi database gagal: " . mysqli_connect_error());
+    error_log("Database connection failed: " . mysqli_connect_error());
+    http_response_code(500);
+    exit("Koneksi database gagal.");
 }
 
 mysqli_set_charset($conn, "utf8mb4");
-
-?>
 ```
 
 ### 6. Instalasi Dependensi
@@ -106,7 +121,19 @@ Buka terminal pada direktori project, kemudian jalankan:
 composer install
 ```
 
-### 7. Jalankan Website
+### 7. Konfigurasi Email
+
+Untuk mengaktifkan fitur pengiriman e-ticket melalui Brevo API, siapkan API Key dari akun Brevo.
+
+Tambahkan environment variable berikut pada konfigurasi lingkungan aplikasi:
+
+```env
+BREVO_API_KEY=isi_api_key_brevo
+```
+
+Gunakan API Key milik sendiri dan jangan membagikannya secara publik atau mengunggahnya ke repository GitHub.
+
+### 8. Jalankan Website
 
 Buka browser dan akses alamat berikut:
 
@@ -116,28 +143,46 @@ http://localhost/mahinasa-fest
 
 Website MAHINASA FEST siap dijalankan secara lokal.
 
+## Deployment Website
+
+Website MAHINASA FEST telah di-deploy menggunakan Railway.
+
+**Link Website:**
+
+https://mahinasa-fest-production.up.railway.app/
+
+Deployment menggunakan PHP 8.3, Apache, Docker, dan database MySQL yang terhubung dengan aplikasi melalui environment variables.
+
+Layanan Brevo API digunakan untuk mendukung pengiriman e-ticket melalui email.
+
 ## Screenshot Website
 
 Berikut merupakan beberapa tampilan dari website MAHINASA FEST.
 
 ### 1. Halaman Utama
+
 ![Halaman Utama](docs/screenshots/homepage.png)
 
 ### 2. Informasi Acara dan Line Up
+
 ![Informasi Acara](docs/screenshots/event.png)
 
 ![Informasi Acara](docs/screenshots/event1.png)
 
 ### 3. Halaman Pemesanan Tiket
+
 ![Pemesanan Tiket](docs/screenshots/booking.png)
 
 ### 4. Tiket Digital
+
 ![Tiket Digital](docs/screenshots/digital-ticket.png)
 
 ### 5. Dashboard Administrator
+
 ![Dashboard Admin](docs/screenshots/admin-dashboard.png)
 
 ### 6. QR Code Scanner
+
 ![QR Code Scanner](docs/screenshots/qr-scanner.png)
 
 ## Informasi Proyek
@@ -146,7 +191,9 @@ Berikut merupakan beberapa tampilan dari website MAHINASA FEST.
 - **Jenis Proyek:** Website Pemesanan Tiket Festival Musik
 - **Bahasa Pemrograman:** PHP, JavaScript
 - **Basis Data:** MySQL
+- **Layanan Email:** Brevo API
 - **Lingkungan Pengembangan:** Laragon
+- **Platform Deployment:** Railway
 
 ---
 
