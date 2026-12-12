@@ -1,8 +1,7 @@
-
 <?php
-require_once 'includes/auth.php';
+require_once __DIR__ . '/includes/auth.php';
 
-if (isset($_SESSION['user_id'])) {
+if (isLoggedIn()) {
     if ($_SESSION['role'] === 'admin') {
         header("Location: admin/index.php");
     } else {
@@ -11,7 +10,6 @@ if (isset($_SESSION['user_id'])) {
     exit;
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
