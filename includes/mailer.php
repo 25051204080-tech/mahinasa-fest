@@ -1,15 +1,12 @@
 <?php
 
-require_once __DIR__ . '/../vendor/autoload.php';
-
 function sendTicketEmail($toEmail, $toName, array $attachments, $bookingCode)
 {
     try {
-        $apiKey = getenv('RESEND_API_KEY');
-        $sender = 'onboarding@resend.dev';
+        $apiKey = getenv('BREVO_API_KEY');
 
         if (!$apiKey) {
-            throw new Exception('RESEND_API_KEY belum tersedia.');
+            throw new Exception('BREVO_API_KEY belum tersedia.');
         }
 
         if (empty($attachments)) {
@@ -27,7 +24,7 @@ function sendTicketEmail($toEmail, $toName, array $attachments, $bookingCode)
             }
 
             $files[] = [
-                'filename' => basename($attachment['name']),
+                'name' => basename($attachment['name']),
                 'content' => base64_encode($attachment['data']),
             ];
         }
@@ -48,23 +45,32 @@ function sendTicketEmail($toEmail, $toName, array $attachments, $bookingCode)
         ';
 
         $payload = [
-            'from' => 'MAHINASA FEST <' . $sender . '>',
-            'to' => [$toEmail],
+            'sender' => [
+                'name' => 'MAHINASA FEST',
+                'email' => 'mahinasafest@gmail.com',
+            ],
+            'to' => [
+                [
+                    'email' => $toEmail,
+                    'name' => $toName,
+                ]
+            ],
             'subject' => 'E-Ticket MAHINASA FEST - ' . $bookingCode,
-            'html' => $html,
-            'text' => "Halo {$toName}, pembayaran pesanan {$bookingCode} "
-                    . "telah diverifikasi. Silakan simpan seluruh lampiran e-ticket.",
-            'attachments' => $files,
+            'htmlContent' => $html,
+            'textContent' => "Halo {$toName}, pembayaran pesanan {$bookingCode} "
+                           . "telah diverifikasi. Silakan simpan seluruh lampiran e-ticket.",
+            'attachment' => $files,
         ];
 
-        $ch = curl_init('https://api.resend.com/emails');
+        $ch = curl_init('https://api.brevo.com/v3/smtp/email');
 
         curl_setopt_array($ch, [
             CURLOPT_POST => true,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_HTTPHEADER => [
-                'Authorization: Bearer ' . $apiKey,
+                'api-key: ' . $apiKey,
                 'Content-Type: application/json',
+                'Accept: application/json',
             ],
             CURLOPT_POSTFIELDS => json_encode($payload),
             CURLOPT_TIMEOUT => 30,
@@ -77,20 +83,21 @@ function sendTicketEmail($toEmail, $toName, array $attachments, $bookingCode)
         curl_close($ch);
 
         if ($response === false || $curlError) {
-            throw new Exception('Koneksi Resend gagal: ' . $curlError);
+            throw new Exception('Koneksi Brevo gagal: ' . $curlError);
         }
 
         $result = json_decode($response, true);
 
         if ($httpCode < 200 || $httpCode >= 300) {
-            error_log('MAHINASA RESEND ERROR: ' . $response);
+            error_log('MAHINASA BREVO ERROR: ' . $response);
+
             throw new Exception(
-                'Resend menolak email. HTTP status: ' . $httpCode
+                'Brevo menolak email. HTTP status: ' . $httpCode
             );
         }
 
         error_log(
-            'MAHINASA EMAIL SENT: ' . ($result['id'] ?? 'ID tidak tersedia')
+            'MAHINASA EMAIL SENT: ' . ($result['messageId'] ?? 'ID tidak tersedia')
         );
 
         return true;
