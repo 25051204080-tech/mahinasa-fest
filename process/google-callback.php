@@ -1,29 +1,36 @@
+
 <?php
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
 $config = require __DIR__ . '/../config/google.php';
 
-function googleLoginError($message = 'Google login gagal.') {
-    unset($_SESSION['google_oauth_state']);
-    header('Location: ../login.php?error=google');
+function googleLoginError($message = 'google'): void {
+    unset(
+        $_SESSION['google_oauth_state'],
+        $_SESSION['google_oauth_action'],
+        $_SESSION['google_pending_registration']
+    );
+
+    header('Location: ../login.php?error=' . urlencode($message));
     exit;
 }
 
 $transactionStarted = false;
 
 try {
-    // Validasi respons OAuth
     if (isset($_GET['error'])) {
         throw new Exception('Autentikasi Google dibatalkan.');
     }
 
     $state = $_GET['state'] ?? '';
     $expectedState = $_SESSION['google_oauth_state'] ?? '';
+    $action = $_SESSION['google_oauth_action'] ?? 'login';
 
     if (
         !$state ||
@@ -35,13 +42,16 @@ try {
 
     unset($_SESSION['google_oauth_state']);
 
+    if (!in_array($action, ['login', 'register'], true)) {
+        $action = 'login';
+    }
+
     $code = $_GET['code'] ?? '';
 
     if (!$code) {
         throw new Exception('Kode autentikasi tidak ditemukan.');
     }
 
-    // Hubungkan ke Google OAuth
     $client = new Google\Client();
     $client->setClientId($config['client_id']);
     $client->setClientSecret($config['client_secret']);
@@ -74,7 +84,7 @@ try {
     mysqli_begin_transaction($conn);
     $transactionStarted = true;
 
-    // 1. Cari akun berdasarkan Google ID
+    // Cari berdasarkan Google ID terlebih dahulu.
     $stmt = mysqli_prepare(
         $conn,
         "SELECT id, name, email, role, google_id
@@ -91,7 +101,7 @@ try {
     $user = mysqli_fetch_assoc($result);
     mysqli_stmt_close($stmt);
 
-    // 2. Jika belum ditemukan, cari berdasarkan email
+    // Jika belum ditemukan, periksa email.
     if (!$user) {
         $stmt = mysqli_prepare(
             $conn,
@@ -111,13 +121,10 @@ try {
     }
 
     if ($user) {
-
-        // Google Login hanya untuk pengunjung
         if ($user['role'] !== 'user') {
             throw new Exception('Akun bukan akun pengunjung.');
         }
 
-        // Pastikan Google ID tidak terhubung ke akun lain
         if (
             !empty($user['google_id']) &&
             $user['google_id'] !== $googleId
@@ -125,101 +132,51 @@ try {
             throw new Exception('Akun Google tidak cocok.');
         }
 
-        // 3. Hubungkan akun lama dengan Google
+        // Akun lama yang belum terhubung tidak otomatis ditautkan.
         if (empty($user['google_id'])) {
-
-            $stmt = mysqli_prepare(
-                $conn,
-                "UPDATE users
-                 SET google_id = ?
-                 WHERE id = ?
-                 AND google_id IS NULL"
+            throw new Exception(
+                'Email sudah terdaftar. Silakan login menggunakan password.'
             );
-
-            mysqli_stmt_bind_param(
-                $stmt,
-                "si",
-                $googleId,
-                $user['id']
-            );
-
-            if (!mysqli_stmt_execute($stmt)) {
-                throw new Exception('Gagal menghubungkan akun Google.');
-            }
-
-            mysqli_stmt_close($stmt);
-
-            $user['google_id'] = $googleId;
         }
 
-    } else {
+        mysqli_commit($conn);
+        $transactionStarted = false;
 
-        // 4. Buat akun baru jika email belum terdaftar
-        $randomPassword = bin2hex(random_bytes(32));
+        unset($_SESSION['google_oauth_action']);
 
-        $hashedPassword = password_hash(
-            $randomPassword,
-            PASSWORD_DEFAULT
-        );
+        // Login Google untuk akun yang sudah terdaftar.
+        session_regenerate_id(true);
 
-        $phone = '';
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['name'] = $user['name'];
+        $_SESSION['email'] = $user['email'];
+        $_SESSION['role'] = 'user';
 
-        $stmt = mysqli_prepare(
-            $conn,
-            "INSERT INTO users
-             (name, email, password, phone, role, google_id)
-             VALUES (?, ?, ?, ?, 'user', ?)"
-        );
-
-        mysqli_stmt_bind_param(
-            $stmt,
-            "sssss",
-            $name,
-            $email,
-            $hashedPassword,
-            $phone,
-            $googleId
-        );
-
-        if (!mysqli_stmt_execute($stmt)) {
-            throw new Exception('Gagal membuat akun pengguna.');
-        }
-
-        $userId = mysqli_insert_id($conn);
-        mysqli_stmt_close($stmt);
-
-        $user = [
-            'id' => $userId,
-            'name' => $name,
-            'email' => $email,
-            'role' => 'user',
-            'google_id' => $googleId
-        ];
+        header('Location: ../user/dashboard.php');
+        exit;
     }
 
+    // Akun belum terdaftar: arahkan ke formulir pelengkapan.
     mysqli_commit($conn);
     $transactionStarted = false;
 
-    // Buat sesi login
-    session_regenerate_id(true);
+    $_SESSION['google_pending_registration'] = [
+        'google_id' => $googleId,
+        'email' => $email,
+        'name' => $name
+    ];
 
-    $_SESSION['user_id'] = $user['id'];
-    $_SESSION['name'] = $user['name'];
-    $_SESSION['email'] = $user['email'];
-    $_SESSION['role'] = 'user';
+    $_SESSION['google_oauth_action'] = $action;
 
-    header('Location: ../user/dashboard.php');
+    header('Location: ../complete-google-registration.php');
     exit;
 
 } catch (Throwable $e) {
-
     if ($transactionStarted) {
         mysqli_rollback($conn);
     }
 
-    error_log(
-        'MAHINASA GOOGLE LOGIN ERROR: ' . $e->getMessage()
-    );
+    error_log('MAHINASA GOOGLE ERROR: ' . $e->getMessage());
 
-    googleLoginError();
+    googleLoginError('google');
 }

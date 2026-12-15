@@ -309,7 +309,7 @@ if (isLoggedIn()) {
             </div>
         <?php endif; ?>
         <?php if ($selected_role === 'user'): ?>
-            <a href="process/google-login.php" class="google-button">
+            <a href="process/google-login.php?action=login" class="google-button">
                 <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
                     alt="Google">
                 Lanjutkan dengan Google

@@ -231,7 +231,7 @@ if (isLoggedIn()) {
             Buat akun untuk mulai memesan tiket.
         </p>
 
-        <a href="process/google-login.php" class="google-button">
+        <a href="process/google-login.php?action=login" class="google-button">
             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
                 alt="Google">
             Daftar dengan Google
