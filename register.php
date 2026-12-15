@@ -165,6 +165,52 @@ if (isLoggedIn()) {
                 width: 85px;
             }
         }
+        .google-button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+
+            background: white;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .google-button:hover {
+            background: #eee;
+        }
+
+        .google-button img {
+            width: 19px;
+            height: 19px;
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: #aaa1bd;
+            font-size: 12px;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #493b5d;
+        }
     </style>
 </head>
 
@@ -184,6 +230,14 @@ if (isLoggedIn()) {
         <p class="subtitle">
             Buat akun untuk mulai memesan tiket.
         </p>
+
+        <a href="process/google-login.php" class="google-button">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                alt="Google">
+            Daftar dengan Google
+        </a>
+
+        <div class="auth-divider">ATAU</div>
 
         <form action="process/register-process.php" method="POST">
 

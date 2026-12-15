@@ -1,6 +1,7 @@
 # Konfigurasi lokal
 .env
 .env.*
+!.env.example
 config/database.php
 /vendor/
 

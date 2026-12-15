@@ -192,6 +192,58 @@ if (isLoggedIn()) {
             color: #86efac;
             border: 1px solid rgba(74, 222, 128, .2);
         }
+        
+        .google-button {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+
+                width: 100%;
+                padding: 13px 16px;
+                margin: 25px 0 20px;
+
+                background: #ffffff;
+                color: #333333;
+                border: none;
+                border-radius: 8px;
+
+                font-size: 15px;
+                font-weight: bold;
+                text-decoration: none;
+
+                transition: .2s;
+            }
+
+            .google-button:hover {
+                background: #eeeeee;
+            }
+
+            .google-button img {
+                width: 22px;
+                height: 22px;
+                object-fit: contain;
+                display: block;
+            }
+
+            .auth-divider {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+
+                margin: 20px 0;
+                color: #aaa1bd;
+                font-size: 12px;
+            }
+
+            .auth-divider::before,
+            .auth-divider::after {
+                content: "";
+                flex: 1;
+                height: 1px;
+                background: #493c59;
+            }
+
 
         @media (max-width: 480px) {
             .auth-box {
@@ -231,6 +283,11 @@ if (isLoggedIn()) {
             </p>
 
         <?php endif; ?>
+        <?php if (isset($_GET['error']) && $_GET['error'] === 'google'): ?>
+            <div class="error">
+                Login Google gagal. Silakan coba kembali.
+            </div>
+        <?php endif; ?>
 
         <?php if (isset($_GET['registered'])): ?>
             <div class="success">
@@ -238,7 +295,7 @@ if (isLoggedIn()) {
             </div>
         <?php endif; ?>
 
-        <?php if (isset($_GET['error'])): ?>
+        <?php if (isset($_GET['error']) && $_GET['error'] !== 'google'): ?>
             <div class="error">
                 <?php
                 if ($_GET['error'] === 'empty') {
@@ -250,6 +307,15 @@ if (isLoggedIn()) {
                 }
                 ?>
             </div>
+        <?php endif; ?>
+        <?php if ($selected_role === 'user'): ?>
+            <a href="process/google-login.php" class="google-button">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                    alt="Google">
+                Lanjutkan dengan Google
+            </a>
+
+            <div class="auth-divider">ATAU</div>
         <?php endif; ?>
 
         <form action="process/login-process.php" method="POST">
